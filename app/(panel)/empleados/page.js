@@ -87,7 +87,7 @@ export default function Empleados() {
   );
 }
 
-/** Solo consulta /offices sin hacer peticiones individuales 1 por 1. */
+/** Sucursales y áreas (con sus ids) para los selectores del formulario. */
 function useUbicaciones(activo) {
   const [datos, setDatos] = useState({ sucursales: [], areas: [], listo: false, error: null });
 
@@ -96,12 +96,21 @@ function useUbicaciones(activo) {
     let cancelado = false;
     (async () => {
       try {
-        const sucursales = await api("/offices", { vacioEn404: true });
-        // Si /offices ya trae las áreas como arreglo dentro de cada sucursal, las toma directo.
-        const areas = sucursales.flatMap((s) =>
-          Array.isArray(s.areas) ? s.areas.map((a) => ({ ...a, sucursal: s.nombre })) : []
+        // El backend responde 404 (JSON) cuando no hay filas: se toma como lista vacía.
+        const vacio404 = (e) => {
+          if (e.status === 404 && e.deBackend) return [];
+          throw e;
+        };
+        const sucursales = await api("/offices").catch(vacio404);
+        const porSucursal = await Promise.all(
+          sucursales.map(async (s) =>
+            (await api(`/sucursales/${s.id}/areas`).catch(vacio404)).map((a) => ({
+              ...a,
+              sucursal: s.nombre,
+            }))
+          )
         );
-        if (!cancelado) setDatos({ sucursales, areas, listo: true, error: null });
+        if (!cancelado) setDatos({ sucursales, areas: porSucursal.flat(), listo: true, error: null });
       } catch (e) {
         if (!cancelado) setDatos({ sucursales: [], areas: [], listo: true, error: e });
       }

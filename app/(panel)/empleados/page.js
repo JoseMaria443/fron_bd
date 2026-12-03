@@ -96,15 +96,13 @@ function useUbicaciones(activo) {
     let cancelado = false;
     (async () => {
       try {
-        // El backend responde 404 (JSON) cuando no hay filas: se toma como lista vacía.
-        const vacio404 = (e) => {
-          if (e.status === 404 && e.deBackend) return [];
-          throw e;
-        };
-        const sucursales = await api("/offices").catch(vacio404);
+        const sucursales = await api("/offices", { vacioEn404: true });
         const porSucursal = await Promise.all(
           sucursales.map(async (s) =>
-            (await api(`/departments/${s.id}`).catch(vacio404)).map((a) => ({ ...a, sucursal: s.nombre }))
+            (await api(`/departments/${s.id}`, { vacioEn404: true })).map((a) => ({
+              ...a,
+              sucursal: s.nombre,
+            }))
           )
         );
         if (!cancelado) setDatos({ sucursales, areas: porSucursal.flat(), listo: true, error: null });

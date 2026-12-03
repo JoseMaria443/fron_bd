@@ -87,7 +87,7 @@ export default function Empleados() {
   );
 }
 
-/** Sucursales y áreas (con sus ids) para los selectores del formulario. */
+/** Solo consulta /offices sin hacer peticiones individuales 1 por 1. */
 function useUbicaciones(activo) {
   const [datos, setDatos] = useState({ sucursales: [], areas: [], listo: false, error: null });
 
@@ -97,15 +97,11 @@ function useUbicaciones(activo) {
     (async () => {
       try {
         const sucursales = await api("/offices", { vacioEn404: true });
-        const porSucursal = await Promise.all(
-          sucursales.map(async (s) =>
-            (await api(`/departments/${s.id}`, { vacioEn404: true })).map((a) => ({
-              ...a,
-              sucursal: s.nombre,
-            }))
-          )
+        // Si /offices ya trae las áreas como arreglo dentro de cada sucursal, las toma directo.
+        const areas = sucursales.flatMap((s) =>
+          Array.isArray(s.areas) ? s.areas.map((a) => ({ ...a, sucursal: s.nombre })) : []
         );
-        if (!cancelado) setDatos({ sucursales, areas: porSucursal.flat(), listo: true, error: null });
+        if (!cancelado) setDatos({ sucursales, areas, listo: true, error: null });
       } catch (e) {
         if (!cancelado) setDatos({ sucursales: [], areas: [], listo: true, error: e });
       }
@@ -162,8 +158,8 @@ function EmpleadoForm({ fila, onClose, onSaved }) {
         contrasenna: v.contrasenna,
         salario: v.salario === "" ? null : Number(v.salario),
         estado: v.estado,
-        sucursal: pideSucursal ? v.sucursal : null,
-        area: pideArea ? v.area : null,
+        sucursal: pideSucursal ? (v.sucursal || null) : null,
+        area: pideArea ? (v.area || null) : null,
         supervisor: pideArea ? v.rol === "Supervisor" : null,
       };
       await api(esNuevo ? "/employees" : `/employees/${fila.id}`, { method: esNuevo ? "POST" : "PATCH", body });
@@ -179,7 +175,7 @@ function EmpleadoForm({ fila, onClose, onSaved }) {
     <Modal open={abierto} title={esNuevo ? "Nuevo empleado" : "Editar empleado"} onClose={onClose}>
       <form onSubmit={enviar}>
         {error && <div className="alert error" role="alert">{error}</div>}
-        {ubic.error && <div className="alert error" role="alert">No se pudieron cargar las sucursales y áreas: {ubic.error.message}</div>}
+        {ubic.error && <div className="alert error" role="alert">No se pudieron cargar las sucursales: {ubic.error.message}</div>}
 
         <div className="cols">
           <Field label="Puesto">
@@ -225,29 +221,23 @@ function EmpleadoForm({ fila, onClose, onSaved }) {
             )}
           </Field>
         )}
+
         {pideArea && (
           <Field
             label="Área"
-            hint={
-              ubic.listo && ubic.areas.length === 0
-                ? "No hay áreas registradas en las sucursales."
-                : v.rol === "Supervisor"
-                  ? "Solo puede haber un supervisor por área."
-                  : undefined
-            }
+            hint={v.rol === "Supervisor" ? "Solo puede haber un supervisor por área." : undefined}
           >
             {(id) => (
               <select
                 id={id}
                 className="input"
-                required
-                disabled={!ubic.listo || ubic.areas.length === 0}
+                required={ubic.areas.length > 0}
                 value={v.area}
                 onChange={set("area")}
               >
                 <option value="">
                   {!ubic.listo
-                    ? "Cargando áreas…"
+                    ? "Cargando…"
                     : ubic.areas.length === 0
                       ? "Sin áreas disponibles"
                       : "Elige un área"}

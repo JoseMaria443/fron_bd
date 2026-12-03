@@ -228,11 +228,37 @@ function EmpleadoForm({ fila, onClose, onSaved }) {
           </Field>
         )}
         {pideArea && (
-          <Field label="Área" hint={v.rol === "Supervisor" ? "Solo puede haber un supervisor por área." : undefined}>
+          <Field
+            label="Área"
+            hint={
+              ubic.listo && ubic.areas.length === 0
+                ? "No hay áreas registradas en las sucursales."
+                : v.rol === "Supervisor"
+                  ? "Solo puede haber un supervisor por área."
+                  : undefined
+            }
+          >
             {(id) => (
-              <select id={id} className="input" required value={v.area} onChange={set("area")}>
-                <option value="">Elige un área</option>
-                {ubic.areas.map((a) => <option key={a.id} value={a.id}>{a.sucursal} · {a.nombre}</option>)}
+              <select
+                id={id}
+                className="input"
+                required
+                disabled={!ubic.listo || ubic.areas.length === 0}
+                value={v.area}
+                onChange={set("area")}
+              >
+                <option value="">
+                  {!ubic.listo
+                    ? "Cargando áreas…"
+                    : ubic.areas.length === 0
+                      ? "Sin áreas disponibles"
+                      : "Elige un área"}
+                </option>
+                {ubic.areas.map((a) => (
+                  <option key={a.id} value={a.id}>
+                    {a.sucursal} · {a.nombre}
+                  </option>
+                ))}
               </select>
             )}
           </Field>

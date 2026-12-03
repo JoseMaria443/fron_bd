@@ -11,7 +11,7 @@ const ROLES = ["Ceo", "Gerente", "Supervisor", "Empleado"];
 const ESTADOS = ["Activo", "Pausado", "Baja"];
 
 export default function Empleados() {
-  const { data, error, loading, reload } = useApi("/employees");
+  const { data, error, loading, reload } = useApi("/employees", { vacioEn404: true });
   const [editando, setEditando] = useState(null); // null | {} | fila
   const [borrando, setBorrando] = useState(null);
   const [q, setQ] = useState("");
@@ -96,9 +96,16 @@ function useUbicaciones(activo) {
     let cancelado = false;
     (async () => {
       try {
-        const sucursales = await api("/offices");
+        // El backend responde 404 (JSON) cuando no hay filas: se toma como lista vacía.
+        const vacio404 = (e) => {
+          if (e.status === 404 && e.deBackend) return [];
+          throw e;
+        };
+        const sucursales = await api("/offices").catch(vacio404);
         const porSucursal = await Promise.all(
-          sucursales.map(async (s) => (await api(`/departments/${s.id}`)).map((a) => ({ ...a, sucursal: s.nombre })))
+          sucursales.map(async (s) =>
+            (await api(`/departments/${s.id}`).catch(vacio404)).map((a) => ({ ...a, sucursal: s.nombre }))
+          )
         );
         if (!cancelado) setDatos({ sucursales, areas: porSucursal.flat(), listo: true, error: null });
       } catch (e) {

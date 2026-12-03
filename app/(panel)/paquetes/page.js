@@ -42,7 +42,7 @@ export default function Paquetes() {
 }
 
 function Contenido({ id }) {
-  const { data, error, loading, reload } = useApi(`/services/${id}`);
+  const { data, error, loading, reload } = useApi(`/services/${id}`, { vacioEn404: true });
   return (
     <>
       <Estado

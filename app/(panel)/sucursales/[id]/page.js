@@ -8,7 +8,7 @@ import { Estado, PageHead } from "@/components/ui";
 export default function Sucursal({ params }) {
   const { id } = use(params);
   const suc = useApi(`/offices/${id}`);
-  const areas = useApi(`/departments/${id}`);
+  const areas = useApi(`/departments/${id}`, { vacioEn404: true });
 
   return (
     <>

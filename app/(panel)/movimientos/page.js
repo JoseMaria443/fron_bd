@@ -17,8 +17,8 @@ export default function MovimientosPage() {
 function Movimientos() {
   const inicial = useSearchParams().get("sucursal") || "";
   const [sucursal, setSucursal] = useState(inicial);
-  const sucursales = useApi("/offices");
-  const movs = useApi(sucursal ? `/movements/${sucursal}` : null);
+  const sucursales = useApi("/offices", { vacioEn404: true });
+  const movs = useApi(sucursal ? `/movements/${sucursal}` : null, { vacioEn404: true });
 
   const totales = useMemo(() => {
     const t = { gastos: 0, ingresos: 0 };

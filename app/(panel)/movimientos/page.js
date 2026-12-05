@@ -65,7 +65,7 @@ function Movimientos() {
 							emptyTitle="Sin movimientos"
 							emptyText="Esta sucursal no tiene gastos ni ingresos registrados."
 						/>
-						{movs.data && movs.data.length > 0 && (
+						{!movs.loading && movs.data && movs.data.length > 0 && (
 							<div className="table-wrap">
 								<table>
 									<thead>

@@ -9,6 +9,7 @@ export default function Servicios() {
       title="Servicios"
       subtitle="Catálogo de servicios que se pueden vender."
       path="/services"
+      recurso="servicios"
       singular="servicio"
       buscarPor={["nombre", "descripcion"]}
       columns={[

@@ -5,11 +5,22 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { MODULOS } from "@/lib/modulos";
+import { PermisosProvider, usePermisos } from "@/lib/permisos";
 
 export default function PanelLayout({ children }) {
+  return (
+    <PermisosProvider>
+      <Panel>{children}</Panel>
+    </PermisosProvider>
+  );
+}
+
+function Panel({ children }) {
   const { token, listo, expirada, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const permisos = usePermisos();
+  const visibles = MODULOS.filter((m) => !permisos || permisos.leer[m.recurso]);
 
   useEffect(() => {
     if (listo && !token) router.replace(expirada ? "/login?expirada=1" : "/login");
@@ -26,7 +37,7 @@ export default function PanelLayout({ children }) {
         </div>
         <nav className="nav" aria-label="Secciones">
           <Link href="/inicio" aria-current={pathname === "/inicio" ? "page" : undefined}>Inicio</Link>
-          {MODULOS.map((m) => (
+          {visibles.map((m) => (
             <Link
               key={m.href}
               href={m.href}

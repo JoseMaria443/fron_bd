@@ -16,6 +16,7 @@ export default function Paquetes() {
         title="Paquetes"
         subtitle="Servicios agrupados con un precio único."
         path="/packs"
+        recurso="paquetes"
         singular="paquete"
         buscarPor={["nombre", "descripcion"]}
         columns={[

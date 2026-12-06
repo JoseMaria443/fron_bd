@@ -10,6 +10,7 @@ export default function Sucursales() {
       subtitle="Sucursales de la empresa y sus áreas."
       genero="a"
       path="/offices"
+      recurso="sucursales"
       singular="sucursal"
       columns={[
         {

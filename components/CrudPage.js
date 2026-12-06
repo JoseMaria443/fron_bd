@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import Modal from "@/components/Modal";
 import { Estado, Field, PageHead } from "@/components/ui";
+import { usePuedeEscribir } from "@/lib/permisos";
 
 /**
  * Pantalla de lista + alta/edición/baja para un recurso REST.
@@ -25,12 +26,17 @@ export default function CrudPage({
   columns,
   fields,
   rowActions,
-  puedeCrear = true,
-  puedeEditar = true,
-  puedeBorrar = true,
+  recurso, // clave en lib/permisos.js: decide si se ven Nuevo / Editar / Eliminar
+  puedeCrear: crearProp = true,
+  puedeEditar: editarProp = true,
+  puedeBorrar: borrarProp = true,
   buscarPor,
   vacio,
 }) {
+  const escribir = usePuedeEscribir(recurso);
+  const puedeCrear = crearProp && escribir;
+  const puedeEditar = editarProp && escribir;
+  const puedeBorrar = borrarProp && escribir;
   const { data, error, loading, reload } = useApi(path);
   const [editando, setEditando] = useState(null); // null | {} (nuevo) | fila
   const [borrando, setBorrando] = useState(null);

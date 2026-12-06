@@ -8,6 +8,7 @@ export default function Clientes() {
       title="Clientes"
       subtitle="Datos de contacto de los clientes."
       path="/clients"
+      recurso="clientes"
       singular="cliente"
       buscarPor={["nombre", "correo", "telefono"]}
       columns={[

@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { useApi } from "@/lib/useApi";
 import { dinero } from "@/lib/format";
 import Modal from "@/components/Modal";
+import { usePuedeEscribir } from "@/lib/permisos";
 import { Estado, Field, PageHead, Pill } from "@/components/ui";
 
 const ROLES = ["Ceo", "Gerente", "Supervisor", "Empleado"];
@@ -12,6 +13,7 @@ const ESTADOS = ["Activo", "Pausado", "Baja"];
 
 export default function Empleados() {
   const { data, error, loading, reload } = useApi("/employees");
+  const escribir = usePuedeEscribir("empleados");
   const [editando, setEditando] = useState(null); // null | {} | fila
   const [borrando, setBorrando] = useState(null);
   const [q, setQ] = useState("");
@@ -26,7 +28,7 @@ export default function Empleados() {
   return (
     <>
       <PageHead title="Empleados" subtitle="Personal de la empresa, su puesto y su estado.">
-        <button className="btn primary" onClick={() => setEditando({})}>Nuevo empleado</button>
+        {escribir && <button className="btn primary" onClick={() => setEditando({})}>Nuevo empleado</button>}
       </PageHead>
 
       {(data || []).length > 0 && (
@@ -48,7 +50,7 @@ export default function Empleados() {
           <div className="table-wrap">
             <table>
               <thead>
-                <tr><th>Nombre</th><th>Puesto</th><th>Ubicación</th><th>Estado</th><th className="num">Salario</th><th /></tr>
+                <tr><th>Nombre</th><th>Puesto</th><th>Ubicación</th><th>Estado</th><th className="num">Salario</th>{escribir && <th />}</tr>
               </thead>
               <tbody>
                 {filas.map((e) => (
@@ -64,10 +66,12 @@ export default function Empleados() {
                     </td>
                     <td><Pill valor={e.estado} /></td>
                     <td className="num">{e.salario ? dinero(e.salario) : <span className="muted">—</span>}</td>
-                    <td className="actions">
-                      <button className="btn small" onClick={() => setEditando(e)}>Editar</button>
-                      <button className="btn small danger" onClick={() => setBorrando(e)}>Eliminar</button>
-                    </td>
+                    {escribir && (
+                      <td className="actions">
+                        <button className="btn small" onClick={() => setEditando(e)}>Editar</button>
+                        <button className="btn small danger" onClick={() => setBorrando(e)}>Eliminar</button>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

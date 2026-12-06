@@ -31,7 +31,7 @@ export default function CrudPage({
   buscarPor,
   vacio,
 }) {
-  const { data, error, loading, reload } = useApi(path, { vacioEn404: true });
+  const { data, error, loading, reload } = useApi(path);
   const [editando, setEditando] = useState(null); // null | {} (nuevo) | fila
   const [borrando, setBorrando] = useState(null);
   const [q, setQ] = useState("");

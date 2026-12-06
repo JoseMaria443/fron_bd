@@ -46,7 +46,8 @@ export function Estado({ loading, error, empty, emptyTitle, emptyText, onRetry }
 
 export function Pill({ valor }) {
   if (!valor) return <span className="muted">—</span>;
-  return <span className={`estado ${String(valor).toLowerCase()}`}>{valor}</span>;
+  const t = String(valor);
+  return <span className={`estado ${t.toLowerCase()}`}>{t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()}</span>;
 }
 
 export function Field({ label, hint, children }) {

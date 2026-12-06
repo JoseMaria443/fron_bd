@@ -8,7 +8,7 @@ import { Estado, PageHead } from "@/components/ui";
 export default function Sucursal({ params }) {
   const { id } = use(params);
   const suc = useApi(`/offices/${id}`);
-  const areas = useApi(`/offices/${id}/departments`, { vacioEn404: true });
+  const areas = useApi(`/offices/${id}/departments`);
 
   return (
     <>
@@ -30,7 +30,7 @@ export default function Sucursal({ params }) {
           onRetry={areas.reload}
           empty={!areas.loading && !areas.error && (areas.data || []).length === 0}
           emptyTitle="Esta sucursal no tiene áreas"
-          emptyText="Las áreas se crean desde la base de datos."
+          emptyText="Todavía no se registran áreas en esta sucursal."
         />
         {areas.data && areas.data.length > 0 && (
           <div className="table-wrap">

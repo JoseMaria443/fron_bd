@@ -11,7 +11,7 @@ const ROLES = ["Ceo", "Gerente", "Supervisor", "Empleado"];
 const ESTADOS = ["Activo", "Pausado", "Baja"];
 
 export default function Empleados() {
-  const { data, error, loading, reload } = useApi("/employees", { vacioEn404: true });
+  const { data, error, loading, reload } = useApi("/employees");
   const [editando, setEditando] = useState(null); // null | {} | fila
   const [borrando, setBorrando] = useState(null);
   const [q, setQ] = useState("");
@@ -96,21 +96,14 @@ function useUbicaciones(activo) {
     let cancelado = false;
     (async () => {
       try {
-        // El backend responde 404 (JSON) cuando no hay filas: se toma como lista vacía.
-        const vacio404 = (e) => {
-          if (e.status === 404 && e.deBackend) return [];
-          throw e;
-        };
-        const sucursales = await api("/offices").catch(vacio404);
-        const porSucursal = await Promise.all(
-          sucursales.map(async (s) =>
-            (await api(`/sucursales/${s.id}/areas`).catch(vacio404)).map((a) => ({
-              ...a,
-              sucursal: s.nombre,
-            }))
-          )
-        );
-        if (!cancelado) setDatos({ sucursales, areas: porSucursal.flat(), listo: true, error: null });
+        const sucursales = await api("/offices");
+        // GET /departments: todas las áreas visibles, con id_sucursal (una sola llamada).
+        const nombreSucursal = Object.fromEntries(sucursales.map((s) => [s.id, s.nombre]));
+        const areas = (await api("/departments")).map((a) => ({
+          ...a,
+          sucursal: nombreSucursal[a.id_sucursal] ?? "",
+        }));
+        if (!cancelado) setDatos({ sucursales, areas, listo: true, error: null });
       } catch (e) {
         if (!cancelado) setDatos({ sucursales: [], areas: [], listo: true, error: e });
       }
@@ -146,7 +139,9 @@ function EmpleadoForm({ fila, onClose, onSaved }) {
     setV((p) => ({
       ...p,
       sucursal: ubic.sucursales.find((s) => s.nombre === fila.sucursal)?.id ?? "",
-      area: ubic.areas.find((a) => a.nombre === fila.area)?.id ?? "",
+      area:
+        (ubic.areas.find((a) => a.nombre === fila.area && a.sucursal === fila.sucursal) ||
+          ubic.areas.find((a) => a.nombre === fila.area))?.id ?? "",
     }));
   }, [ubic.listo]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -164,7 +159,7 @@ function EmpleadoForm({ fila, onClose, onSaved }) {
         nombre: v.nombre,
         correo: v.correo,
         telefono: v.telefono,
-        contrasenna: v.contrasenna,
+        ...(esNuevo ? { contrasenna: v.contrasenna } : {}),
         salario: v.salario === "" ? null : Number(v.salario),
         estado: v.estado,
         sucursal: pideSucursal ? (v.sucursal || null) : null,
@@ -261,14 +256,13 @@ function EmpleadoForm({ fila, onClose, onSaved }) {
           </Field>
         )}
 
-        <Field
-          label="Contraseña"
-          hint={esNuevo ? "Mínimo 8 caracteres." : "Escríbela de nuevo: el servidor la vuelve a guardar en cada edición."}
-        >
-          {(id) => (
-            <input id={id} className="input" type="password" required minLength={8} autoComplete="new-password" value={v.contrasenna} onChange={set("contrasenna")} />
-          )}
-        </Field>
+        {esNuevo && (
+          <Field label="Contraseña" hint="Mínimo 8 caracteres.">
+            {(id) => (
+              <input id={id} className="input" type="password" required minLength={8} autoComplete="new-password" value={v.contrasenna} onChange={set("contrasenna")} />
+            )}
+          </Field>
+        )}
 
         <div className="dlg-foot">
           <button type="button" className="btn" onClick={onClose}>Cancelar</button>

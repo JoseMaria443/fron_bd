@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
 import { MODULOS } from "@/lib/modulos";
 import { PermisosProvider, usePermisos } from "@/lib/permisos";
+import CambiarContrasena from "@/components/CambiarContrasena";
 
 export default function PanelLayout({ children }) {
   return (
@@ -20,6 +21,7 @@ function Panel({ children }) {
   const router = useRouter();
   const pathname = usePathname();
   const permisos = usePermisos();
+  const [cambiandoClave, setCambiandoClave] = useState(false);
   const visibles = MODULOS.filter((m) => !permisos || permisos.leer[m.recurso]);
 
   useEffect(() => {
@@ -48,10 +50,12 @@ function Panel({ children }) {
           ))}
         </nav>
         <div className="logout">
+          <button className="btn" onClick={() => setCambiandoClave(true)}>Cambiar contraseña</button>
           <button className="btn" onClick={() => logout()}>Cerrar sesión</button>
         </div>
       </aside>
       <main className="main">{children}</main>
+      <CambiarContrasena abierto={cambiandoClave} onClose={() => setCambiandoClave(false)} />
     </div>
   );
 }

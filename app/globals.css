@@ -176,7 +176,7 @@ a { color: var(--accent-strong); }
 }
 .nav a:hover { color: #fff; background: rgba(255, 255, 255, 0.06); }
 .nav a[aria-current="page"] { color: #fff; background: var(--nav-active); box-shadow: inset 3px 0 0 var(--accent); }
-.side .logout { margin-top: auto; }
+.side .logout { margin-top: auto; display: flex; flex-direction: column; gap: 8px; }
 .side .logout .btn { width: 100%; justify-content: center; color: #fff; border-color: rgba(255,255,255,.25); background: transparent; }
 .side .logout .btn:hover { border-color: #fff; }
 
